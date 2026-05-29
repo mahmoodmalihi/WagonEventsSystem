@@ -72,6 +72,50 @@ public class SampleDataServiceTests
     }
 
     [Fact]
+    public async Task CreateSampleData1404Async_CreatesNewPlanningModuleData()
+    {
+        await using var context = CreateContext();
+        var service = new SampleDataService(context);
+
+        var createResult = await service.CreateSampleData1404Async("test");
+        Assert.True(createResult.IsSuccess, createResult.ErrorMessage);
+
+        Assert.True(await context.RailwayMovementRequests.CountAsync() >= 24);
+        Assert.True(await context.MovementPrograms.CountAsync() >= 7);
+        Assert.True(await context.MovementProgramLegs.CountAsync() >= 8);
+        Assert.True(await context.MovementPlans.CountAsync() >= 80);
+        Assert.True(await context.FleetAllocations.CountAsync() >= 18);
+        Assert.True(await context.WagonRentalPlans.CountAsync(x => x.RentalDirection == "In") >= 5);
+        Assert.True(await context.WagonRentalPlans.CountAsync(x => x.RentalDirection == "Out") >= 5);
+        Assert.True(await context.WagonMaintenancePlans.CountAsync() >= 15);
+        Assert.True(await context.WagonDetachments.CountAsync() >= 10);
+    }
+
+    [Fact]
+    public async Task CreateSampleData1404Async_CoversAllJalaliMonthsInEventsAndPlans()
+    {
+        await using var context = CreateContext();
+        var service = new SampleDataService(context);
+
+        var createResult = await service.CreateSampleData1404Async("test");
+        Assert.True(createResult.IsSuccess, createResult.ErrorMessage);
+
+        var eventMonths = (await context.WagonEvents.ToListAsync())
+            .Select(x => PersianDateHelper.GetPersianMonth(x.EventDate))
+            .Distinct()
+            .OrderBy(x => x)
+            .ToList();
+        var planMonths = (await context.MovementPlans.ToListAsync())
+            .Select(x => PersianDateHelper.GetPersianMonth(x.PlanDate))
+            .Distinct()
+            .OrderBy(x => x)
+            .ToList();
+
+        Assert.Equal(Enumerable.Range(1, 12), eventMonths);
+        Assert.Equal(Enumerable.Range(1, 12), planMonths);
+    }
+
+    [Fact]
     public async Task StopEvents_HaveNoRouteDataAndDistanceIsZero()
     {
         await using var context = CreateContext();
@@ -174,6 +218,82 @@ public class SampleDataServiceTests
         Assert.Equal(1, await context.WagonEvents.CountAsync());
     }
 
+    [Theory]
+    [InlineData("RailwayMovementRequests")]
+    [InlineData("MovementPrograms")]
+    [InlineData("MovementPlans")]
+    [InlineData("WagonRentalPlans")]
+    [InlineData("WagonMaintenancePlans")]
+    [InlineData("WagonDetachments")]
+    public async Task CreateSampleData1404Async_WhenPartialPlanningDataExists_DoesNotCreateDuplicates(string table)
+    {
+        await using var context = CreateContext();
+        switch (table)
+        {
+            case "RailwayMovementRequests":
+                context.RailwayMovementRequests.Add(new RailwayMovementRequest
+                {
+                    RequestDate = PersianDateHelper.FromPersianDate("1404/01/01"),
+                    TrainNumber = "366",
+                    RouteId = 1,
+                    RouteCode = 337,
+                    FromStationId = 1,
+                    ToStationId = 2,
+                    FromStationSnapshot = "تهران",
+                    ToStationSnapshot = "مشهد",
+                    DistanceKm = 926,
+                    DepartureTime = TimeSpan.FromHours(8),
+                    RequiredWagonCount = 5,
+                    RequestType = "عادی",
+                    RequestStatus = "دریافت شده",
+                    CreatedAt = DateTime.UtcNow,
+                    CreatedBy = "sample-data"
+                });
+                break;
+            case "MovementPrograms":
+                context.MovementPrograms.Add(new MovementProgram { Title = "sample", ProgramType = "SingleDate", ProgramStatus = "پیشنهادی", CreatedAt = DateTime.UtcNow, CreatedBy = "sample-data" });
+                break;
+            case "MovementPlans":
+                context.MovementPlans.Add(new MovementPlan
+                {
+                    PlanDate = PersianDateHelper.FromPersianDate("1404/01/01"),
+                    WagonId = 1,
+                    WagonNumberSnapshot = "901",
+                    TrainNumber = "366",
+                    RouteId = 1,
+                    RouteCode = 337,
+                    FromStationId = 1,
+                    ToStationId = 2,
+                    FromStationSnapshot = "تهران",
+                    ToStationSnapshot = "مشهد",
+                    DistanceKm = 926,
+                    DepartureDate = PersianDateHelper.FromPersianDate("1404/01/01"),
+                    DepartureTime = TimeSpan.FromHours(8),
+                    MovementStatusType = "فعال",
+                    PlanStatus = "پیشنهادی",
+                    CreatedAt = DateTime.UtcNow,
+                    CreatedBy = "sample-data"
+                });
+                break;
+            case "WagonRentalPlans":
+                context.WagonRentalPlans.Add(new WagonRentalPlan { RentalDirection = "In", RentalTypeSnapshot = "اجاره دریافتی", WagonNumberSnapshot = "901", StartDate = PersianDateHelper.FromPersianDate("1404/01/01"), EndDate = PersianDateHelper.FromPersianDate("1404/01/02"), RentalStatus = "پیشنهادی", CreatedAt = DateTime.UtcNow, CreatedBy = "sample-data" });
+                break;
+            case "WagonMaintenancePlans":
+                context.WagonMaintenancePlans.Add(new WagonMaintenancePlan { WagonId = 1, WagonNumberSnapshot = "901", MaintenanceType = "برنامه‌ای", StatusSub1 = "فنی", StatusSub2 = "برنامه‌ای", StatusSub3 = "ترمز", StartDate = PersianDateHelper.FromPersianDate("1404/01/01"), EndDate = PersianDateHelper.FromPersianDate("1404/01/02"), MaintenanceStatus = "برنامه‌ریزی‌شده", CreatedAt = DateTime.UtcNow, CreatedBy = "sample-data" });
+                break;
+            case "WagonDetachments":
+                context.WagonDetachments.Add(new WagonDetachment { WagonId = 1, WagonNumberSnapshot = "901", DetachDate = PersianDateHelper.FromPersianDate("1404/01/01"), DetachReason = "توقف فنی", CreatedAt = DateTime.UtcNow, CreatedBy = "sample-data" });
+                break;
+        }
+        await context.SaveChangesAsync();
+
+        var result = await new SampleDataService(context).CreateSampleData1404Async("test");
+
+        Assert.False(result.IsSuccess);
+        Assert.Contains("بخشی از دیتای نمونه", result.ErrorMessage);
+        Assert.Equal(0, await context.SampleDataRuns.CountAsync());
+    }
+
     [Fact]
     public async Task AllSampleEventDates_AreWithinJalaliYear1404()
     {
@@ -185,5 +305,42 @@ public class SampleDataServiceTests
         var events = await context.WagonEvents.ToListAsync();
 
         Assert.All(events, e => Assert.Equal(1404, PersianDateHelper.GetPersianYear(e.EventDate)));
+    }
+
+    [Fact]
+    public async Task AllPlanningSampleDates_AreWithinJalaliYear1404()
+    {
+        await using var context = CreateContext();
+        var service = new SampleDataService(context);
+
+        var createResult = await service.CreateSampleData1404Async("test");
+        Assert.True(createResult.IsSuccess, createResult.ErrorMessage);
+
+        Assert.All(await context.RailwayMovementRequests.ToListAsync(), x => Assert.Equal(1404, PersianDateHelper.GetPersianYear(x.RequestDate)));
+        Assert.All(await context.MovementPlans.ToListAsync(), x => Assert.Equal(1404, PersianDateHelper.GetPersianYear(x.PlanDate)));
+        Assert.All(await context.WagonRentalPlans.ToListAsync(), x => Assert.Equal(1404, PersianDateHelper.GetPersianYear(x.StartDate)));
+        Assert.All(await context.WagonMaintenancePlans.ToListAsync(), x => Assert.Equal(1404, PersianDateHelper.GetPersianYear(x.StartDate)));
+        Assert.All(await context.WagonDetachments.ToListAsync(), x => Assert.Equal(1404, PersianDateHelper.GetPersianYear(x.DetachDate)));
+    }
+
+    [Fact]
+    public async Task DashboardAndReports_CanReadSampleData()
+    {
+        await using var context = CreateContext();
+        var service = new SampleDataService(context);
+
+        var createResult = await service.CreateSampleData1404Async("test");
+        Assert.True(createResult.IsSuccess, createResult.ErrorMessage);
+
+        var dashboard = await new DashboardService(context).GetDashboardSummaryAsync(PersianDateHelper.FromPersianDate("1404/01/01"));
+        var dailyReport = await new ReportService(context).GetDailyStatusReportAsync(new WagonEvents.Core.DTOs.Reports.DailyStatusReportFilterDto
+        {
+            DatePersian = "1404/01/01"
+        });
+
+        Assert.True(dashboard.TotalFleetWagons > 0);
+        Assert.True(dashboard.WagonsWithTodayEvents > 0);
+        Assert.True(dailyReport.IsSuccess);
+        Assert.True(dailyReport.Data!.ActiveCount + dailyReport.Data.StopCount > 0);
     }
 }

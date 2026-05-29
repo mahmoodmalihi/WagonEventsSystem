@@ -1,5 +1,5 @@
 ﻿WagonEvents.App
-1.0.0.0
+
 
 winexe
 C#
@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET10_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NET9_0_OR_GREATER;NET10_0_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
 C:\Users\MA-PC\WagonEventsSystem\WagonEvents.App\App.xaml
-81504834268
+12-911164035
 
-32-1669811669
+372017025061
 262-2134497366
-Controls\PersianDatePicker.xaml;MainWindow.xaml;Views\DashboardView.xaml;Views\DatabaseSettingsView.xaml;Views\EventFormView.xaml;Views\EventListView.xaml;Views\MasterDataView.xaml;Views\ReportsView.xaml;
+Controls\PersianDatePicker.xaml;MainWindow.xaml;Views\DashboardView.xaml;Views\DatabaseSettingsView.xaml;Views\EventFormView.xaml;Views\EventListView.xaml;Views\FleetWorkspaceView.xaml;Views\MasterDataView.xaml;Views\MovementPlanCreateView.xaml;Views\PlanningCartableView.xaml;Views\RailwayMovementRequestView.xaml;Views\ReportsView.xaml;
 
-True
+False
 

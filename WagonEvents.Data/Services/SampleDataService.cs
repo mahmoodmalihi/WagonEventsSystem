@@ -52,8 +52,16 @@ public class SampleDataService : ISampleDataService
             var exactLocations = await EnsureExactLocationsAsync();
             var wagons = await EnsureWagonsAsync(wagonTypes);
             var status = await EnsureStatusHierarchyAsync();
+            var rentalTypes = await EnsureRentalTypesAsync();
 
             await CreateEventsAsync(wagons, wagonTypes, roles, contractors, stations, routes, exactLocations, status);
+            await CreateRailwayMovementRequestsAsync(routes, wagonTypes);
+            var programs = await CreateMovementProgramsAsync(routes, wagons, contractors);
+            await CreateMovementPlansAsync(programs, routes, wagons, contractors);
+            await CreateFleetAllocationsAsync(wagons);
+            await CreateRentalPlansAsync(wagons, routes, contractors, rentalTypes);
+            await CreateMaintenancePlansAsync(wagons, contractors, exactLocations);
+            await CreateDetachmentsAsync(wagons);
 
             _context.SampleDataRuns.Add(new SampleDataRun
             {
@@ -85,11 +93,14 @@ public class SampleDataService : ISampleDataService
         }
     }
 
-    private Task<bool> HasPartialSampleDataAsync() =>
-        _context.WagonEvents.AnyAsync(x =>
-            x.CreatedBy == SampleCreatedBy &&
-            x.Description != null &&
-            x.Description.Contains(SampleDescription));
+    private async Task<bool> HasPartialSampleDataAsync() =>
+        await _context.WagonEvents.AnyAsync(x => x.CreatedBy == SampleCreatedBy) ||
+        await _context.RailwayMovementRequests.AnyAsync(x => x.CreatedBy == SampleCreatedBy) ||
+        await _context.MovementPrograms.AnyAsync(x => x.CreatedBy == SampleCreatedBy) ||
+        await _context.MovementPlans.AnyAsync(x => x.CreatedBy == SampleCreatedBy) ||
+        await _context.WagonRentalPlans.AnyAsync(x => x.CreatedBy == SampleCreatedBy) ||
+        await _context.WagonMaintenancePlans.AnyAsync(x => x.CreatedBy == SampleCreatedBy) ||
+        await _context.WagonDetachments.AnyAsync(x => x.CreatedBy == SampleCreatedBy);
 
     private async Task<Dictionary<string, WagonType>> EnsureWagonTypesAsync()
     {
@@ -128,6 +139,30 @@ public class SampleDataService : ISampleDataService
 
         await _context.SaveChangesAsync();
         return await _context.Contractors.Where(x => titles.Contains(x.Title)).OrderBy(x => x.Id).ToListAsync();
+    }
+
+    private async Task<List<RentalType>> EnsureRentalTypesAsync()
+    {
+        var rows = new[]
+        {
+            ("اجاره دریافتی", "In"),
+            ("اجاره واگذاری", "Out"),
+            ("اجاره موردی دریافتی", "In"),
+            ("اجاره موردی واگذاری", "Out"),
+            ("اجاره برنامه‌ای دریافتی", "In"),
+            ("اجاره برنامه‌ای واگذاری", "Out"),
+            ("اجاره غیر برنامه‌ای دریافتی", "In"),
+            ("اجاره غیر برنامه‌ای واگذاری", "Out")
+        };
+
+        foreach (var (title, direction) in rows)
+        {
+            if (!await _context.RentalTypes.AnyAsync(x => x.Title == title && x.Direction == direction))
+                _context.RentalTypes.Add(new RentalType { Title = title, Direction = direction, CreatedAt = DateTime.UtcNow });
+        }
+
+        await _context.SaveChangesAsync();
+        return await _context.RentalTypes.Where(x => rows.Select(r => r.Item1).Contains(x.Title)).ToListAsync();
     }
 
     private async Task<Dictionary<string, Station>> EnsureStationsAsync()
@@ -324,6 +359,345 @@ public class SampleDataService : ISampleDataService
         }
 
         _context.WagonEvents.AddRange(events);
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task CreateRailwayMovementRequestsAsync(List<Route> routes, Dictionary<string, WagonType> wagonTypes)
+    {
+        var trainNumbers = new[] { "366", "367", "524", "525", "185", "353" };
+        var requestTypes = new[] { "عادی", "فوق‌العاده", "اصلاحی" };
+        var requestStatuses = new[] { "دریافت شده", "در حال تخصیص", "آماده اعلام", "اعلام شده به راه‌آهن", "اصلاح شده", "لغو شده" };
+        var requests = new List<RailwayMovementRequest>();
+
+        for (var i = 0; i < 24; i++)
+        {
+            var route = routes[i % routes.Count];
+            var wagonType = wagonTypes.Values.ElementAt(i % wagonTypes.Count);
+            requests.Add(new RailwayMovementRequest
+            {
+                RequestDate = PersianDateHelper.FromPersianDate($"1404/{(i % 12) + 1:D2}/{(i % 20) + 1:D2}"),
+                TrainNumber = trainNumbers[i % trainNumbers.Length],
+                RouteId = route.Id,
+                RouteCode = route.RouteCode,
+                FromStationId = route.FromStationId,
+                ToStationId = route.ToStationId,
+                FromStationSnapshot = route.FromStation?.Title ?? string.Empty,
+                ToStationSnapshot = route.ToStation?.Title ?? string.Empty,
+                DistanceKm = route.DistanceKm,
+                DepartureTime = TimeSpan.FromHours(6 + (i % 12)),
+                ArrivalTime = TimeSpan.FromHours((12 + i) % 24),
+                ArrivalDayOffset = route.DistanceKm > 700 ? 1 : 0,
+                RequiredWagonCount = 4 + (i % 5),
+                RequiredWagonTypeId = wagonType.Id,
+                RequiredWagonTypeSnapshot = wagonType.Title,
+                RequestType = requestTypes[i % requestTypes.Length],
+                RequestStatus = requestStatuses[i % requestStatuses.Length],
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = SampleCreatedBy,
+                Description = SampleDescription
+            });
+        }
+
+        _context.RailwayMovementRequests.AddRange(requests);
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task<List<MovementProgram>> CreateMovementProgramsAsync(List<Route> routes, List<Wagon> wagons, List<Contractor> contractors)
+    {
+        var specs = new[]
+        {
+            ("برنامه تک‌تاریخ قطار 366", "SingleDate", "تأیید شده"),
+            ("برنامه بازه تاریخی قطار 524", "DateRange", "فعال"),
+            ("برنامه هر چند روز یک‌بار قطار 185", "EveryNDays", "پیشنهادی"),
+            ("برنامه روزهای خاص هفته قطار 353", "SpecificWeekDays", "فعال"),
+            ("برنامه تاریخ‌های خاص قطار 525", "SelectedDates", "تأیید شده"),
+            ("برنامه رفت و برگشت تهران مشهد", "RoundTrip", "فعال"),
+            ("برنامه فوق‌العاده", "Extra", "پیشنهادی")
+        };
+
+        var programs = new List<MovementProgram>();
+        for (var i = 0; i < specs.Length; i++)
+        {
+            var (title, type, status) = specs[i];
+            var contractor = contractors.FirstOrDefault(x => x.Title == "نورالرضا") ?? contractors[0];
+            var program = new MovementProgram
+            {
+                Title = title,
+                ProgramType = type,
+                StartDate = PersianDateHelper.FromPersianDate($"1404/{i + 1:D2}/01"),
+                EndDate = PersianDateHelper.FromPersianDate($"1404/{i + 1:D2}/10"),
+                SingleDate = PersianDateHelper.FromPersianDate($"1404/{i + 1:D2}/05"),
+                IntervalDays = type == "EveryNDays" ? 3 : null,
+                SelectedWeekDays = type == "SpecificWeekDays" ? "Saturday,Monday,Wednesday" : null,
+                OperatorContractorId = contractor.Id,
+                OperatorContractorSnapshot = contractor.Title,
+                ProgramStatus = status,
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = SampleCreatedBy,
+                Description = SampleDescription
+            };
+
+            programs.Add(program);
+            _context.MovementPrograms.Add(program);
+        }
+
+        await _context.SaveChangesAsync();
+
+        foreach (var program in programs)
+        {
+            var route = routes[programs.IndexOf(program) % routes.Count];
+            var wagon = wagons[programs.IndexOf(program) % wagons.Count];
+            var leg1 = new MovementProgramLeg
+            {
+                MovementProgramId = program.Id,
+                SequenceNo = 1,
+                TrainNumber = program.ProgramType == "RoundTrip" ? "366" : "366",
+                RouteId = route.Id,
+                RouteCode = route.RouteCode,
+                FromStationId = route.FromStationId,
+                ToStationId = route.ToStationId,
+                FromStationSnapshot = route.FromStation?.Title ?? string.Empty,
+                ToStationSnapshot = route.ToStation?.Title ?? string.Empty,
+                DistanceKm = route.DistanceKm,
+                DepartureDayOffset = 0,
+                DepartureTime = TimeSpan.FromHours(8),
+                ArrivalDayOffset = route.DistanceKm > 700 ? 1 : 0,
+                ArrivalTime = TimeSpan.FromHours(7),
+                MovementStatusType = "فعال"
+            };
+            _context.MovementProgramLegs.Add(leg1);
+
+            if (program.ProgramType == "RoundTrip")
+            {
+                var returnRoute = routes.FirstOrDefault(x =>
+                    x.FromStationId == route.ToStationId &&
+                    x.ToStationId == route.FromStationId) ?? route;
+                _context.MovementProgramLegs.Add(new MovementProgramLeg
+                {
+                    MovementProgramId = program.Id,
+                    SequenceNo = 2,
+                    TrainNumber = "367",
+                    RouteId = returnRoute.Id,
+                    RouteCode = returnRoute.RouteCode,
+                    FromStationId = returnRoute.FromStationId,
+                    ToStationId = returnRoute.ToStationId,
+                    FromStationSnapshot = returnRoute.FromStation?.Title ?? route.ToStation?.Title ?? string.Empty,
+                    ToStationSnapshot = returnRoute.ToStation?.Title ?? route.FromStation?.Title ?? string.Empty,
+                    DistanceKm = returnRoute.DistanceKm,
+                    DepartureDayOffset = 1,
+                    DepartureTime = TimeSpan.FromHours(9),
+                    ArrivalDayOffset = 2,
+                    ArrivalTime = TimeSpan.FromHours(8),
+                    MovementStatusType = "فعال"
+                });
+            }
+
+            _context.MovementProgramWagons.Add(new MovementProgramWagon
+            {
+                MovementProgramId = program.Id,
+                WagonId = wagon.Id,
+                WagonNumberSnapshot = wagon.WagonNumber,
+                WagonTypeSnapshot = wagon.WagonType?.Title,
+                ActiveFromDate = program.StartDate,
+                ActiveToDate = program.EndDate,
+                IsActive = true
+            });
+
+            _context.MovementProgramDates.Add(new MovementProgramDate
+            {
+                MovementProgramId = program.Id,
+                DateValue = program.SingleDate ?? program.StartDate ?? PersianDateHelper.FromPersianDate("1404/01/01"),
+                DateType = "Selected",
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+
+        await _context.SaveChangesAsync();
+        return programs;
+    }
+
+    private async Task CreateMovementPlansAsync(List<MovementProgram> programs, List<Route> routes, List<Wagon> wagons, List<Contractor> contractors)
+    {
+        var statuses = new[] { "پیشنهادی", "تأیید شده", "لغو شده", "دارای مغایرت", "تبدیل شده به رویداد" };
+        var plans = new List<MovementPlan>();
+        for (var i = 0; i < 80; i++)
+        {
+            var route = routes[i % routes.Count];
+            var wagon = wagons[i % wagons.Count];
+            var contractor = contractors[i % contractors.Count];
+            var planDate = PersianDateHelper.FromPersianDate($"1404/{(i % 12) + 1:D2}/{(i % 25) + 1:D2}");
+            var status = statuses[i % statuses.Length];
+            plans.Add(new MovementPlan
+            {
+                MovementProgramId = programs[i % programs.Count].Id,
+                PlanDate = planDate,
+                BaseDate = planDate,
+                WagonId = wagon.Id,
+                WagonNumberSnapshot = wagon.WagonNumber,
+                WagonTypeSnapshot = wagon.WagonType?.Title,
+                TrainNumber = i % 2 == 0 ? "366" : "367",
+                RouteId = route.Id,
+                RouteCode = route.RouteCode,
+                FromStationId = route.FromStationId,
+                ToStationId = route.ToStationId,
+                FromStationSnapshot = route.FromStation?.Title ?? string.Empty,
+                ToStationSnapshot = route.ToStation?.Title ?? string.Empty,
+                DistanceKm = route.DistanceKm,
+                DepartureDate = planDate,
+                DepartureTime = TimeSpan.FromHours(8 + (i % 8)),
+                ArrivalDate = route.DistanceKm > 700 ? planDate.AddDays(1) : planDate,
+                ArrivalTime = TimeSpan.FromHours(18),
+                ContractorId = contractor.Id,
+                ContractorSnapshot = contractor.Title,
+                MovementStatusType = i % 7 == 0 ? "اجاره" : "فعال",
+                AllocationType = i % 9 == 0 ? "رزرو" : i % 11 == 0 ? "جایگزین" : "اصلی",
+                PlanStatus = status,
+                IsConfirmed = status is "تأیید شده" or "تبدیل شده به رویداد",
+                IsConvertedToEvent = status == "تبدیل شده به رویداد",
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = SampleCreatedBy,
+                Description = SampleDescription
+            });
+        }
+
+        _context.MovementPlans.AddRange(plans);
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task CreateFleetAllocationsAsync(List<Wagon> wagons)
+    {
+        var allocations = new List<FleetAllocation>();
+        for (var i = 0; i < 18; i++)
+        {
+            var wagon = wagons[i % wagons.Count];
+            var type = i % 6 == 0 ? "جایگزین" : i % 4 == 0 ? "رزرو" : "اصلی";
+            allocations.Add(new FleetAllocation
+            {
+                WagonId = wagon.Id,
+                WagonNumberSnapshot = wagon.WagonNumber,
+                WagonTypeSnapshot = wagon.WagonType?.Title,
+                AllocationType = type,
+                AllocationStatus = type == "رزرو" ? "رزرو" : type == "جایگزین" ? "جایگزین" : "تأیید شده",
+                IsReserve = type == "رزرو",
+                IsReplacement = type == "جایگزین",
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = SampleCreatedBy,
+                Description = SampleDescription
+            });
+        }
+
+        _context.FleetAllocations.AddRange(allocations);
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task CreateRentalPlansAsync(List<Wagon> wagons, List<Route> routes, List<Contractor> contractors, List<RentalType> rentalTypes)
+    {
+        var noor = contractors.FirstOrDefault(x => x.Title == "نورالرضا") ?? contractors[0];
+        var external = contractors.Where(x => x.Id != noor.Id).ToList();
+        var rentals = new List<WagonRentalPlan>();
+
+        for (var i = 0; i < 10; i++)
+        {
+            var direction = i < 5 ? "In" : "Out";
+            var wagon = wagons[(i + 3) % wagons.Count];
+            var route = routes[i % routes.Count];
+            var rentalType = rentalTypes.Where(x => x.Direction == direction).ElementAt(i % rentalTypes.Count(x => x.Direction == direction));
+            var otherCompany = external[i % external.Count];
+            rentals.Add(new WagonRentalPlan
+            {
+                RentalDirection = direction,
+                RentalTypeId = rentalType.Id,
+                RentalTypeSnapshot = rentalType.Title,
+                WagonId = wagon.Id,
+                WagonNumberSnapshot = wagon.WagonNumber,
+                WagonTypeSnapshot = wagon.WagonType?.Title,
+                OwnerCompanyId = direction == "In" ? otherCompany.Id : noor.Id,
+                OwnerCompanySnapshot = direction == "In" ? otherCompany.Title : noor.Title,
+                RenterCompanyId = direction == "In" ? noor.Id : otherCompany.Id,
+                RenterCompanySnapshot = direction == "In" ? noor.Title : otherCompany.Title,
+                StartDate = PersianDateHelper.FromPersianDate($"1404/{(i % 10) + 1:D2}/05"),
+                EndDate = PersianDateHelper.FromPersianDate($"1404/{(i % 10) + 1:D2}/20"),
+                RouteId = route.Id,
+                RouteCode = route.RouteCode,
+                FromStationId = route.FromStationId,
+                ToStationId = route.ToStationId,
+                FromStationSnapshot = route.FromStation?.Title,
+                ToStationSnapshot = route.ToStation?.Title,
+                DistanceKm = route.DistanceKm,
+                TrainNumber = i % 2 == 0 ? "366" : "524",
+                RentalStatus = i % 3 == 0 ? "در حال اجرا" : "تأیید شده",
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = SampleCreatedBy,
+                Description = SampleDescription
+            });
+        }
+
+        _context.WagonRentalPlans.AddRange(rentals);
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task CreateMaintenancePlansAsync(List<Wagon> wagons, List<Contractor> contractors, List<ExactLocation> exactLocations)
+    {
+        var plans = new List<WagonMaintenancePlan>();
+        for (var i = 0; i < 15; i++)
+        {
+            var wagon = wagons[(i + 8) % wagons.Count];
+            var contractor = contractors[i % contractors.Count];
+            var location = exactLocations[i % exactLocations.Count];
+            var startDate = PersianDateHelper.FromPersianDate($"1404/{(i % 12) + 1:D2}/{(i % 18) + 1:D2}");
+            plans.Add(new WagonMaintenancePlan
+            {
+                WagonId = wagon.Id,
+                WagonNumberSnapshot = wagon.WagonNumber,
+                WagonTypeSnapshot = wagon.WagonType?.Title,
+                MaintenanceType = i % 2 == 0 ? "برنامه‌ای" : "غیر برنامه‌ای",
+                StatusSub1 = i % 3 == 0 ? "غیر فنی" : "فنی",
+                StatusSub2 = i % 2 == 0 ? "برنامه‌ای" : "غیر برنامه‌ای",
+                StatusSub3 = i % 3 == 0 ? "ذخیره" : "ترمز",
+                StartDate = startDate,
+                EndDate = startDate.AddDays(2 + (i % 4)),
+                Location1 = "تهران",
+                Location2 = "محوطه",
+                Location3 = location.Title,
+                ContractorId = contractor.Id,
+                ContractorSnapshot = contractor.Title,
+                MaintenanceStatus = i % 4 == 0 ? "در حال انجام" : "برنامه‌ریزی‌شده",
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = SampleCreatedBy,
+                Description = SampleDescription
+            });
+        }
+
+        _context.WagonMaintenancePlans.AddRange(plans);
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task CreateDetachmentsAsync(List<Wagon> wagons)
+    {
+        var reasons = new[] { "توقف فنی", "توقف غیر فنی", "انفصال برنامه‌ای", "انفصال غیر برنامه‌ای", "جایگزینی واگن", "لغو سیر", "اجاره", "دستور راه‌آهن", "سانحه" };
+        var detachments = new List<WagonDetachment>();
+        for (var i = 0; i < 10; i++)
+        {
+            var wagon = wagons[(i + 12) % wagons.Count];
+            var replacement = i % 2 == 0 ? wagons[(i + 13) % wagons.Count] : null;
+            detachments.Add(new WagonDetachment
+            {
+                WagonId = wagon.Id,
+                WagonNumberSnapshot = wagon.WagonNumber,
+                DetachDate = PersianDateHelper.FromPersianDate($"1404/{(i % 10) + 1:D2}/{(i % 20) + 1:D2}"),
+                DetachStationSnapshot = "تهران",
+                DetachLocation = "ایستگاه",
+                DetachReason = reasons[i % reasons.Length],
+                IsPlanned = i % 2 == 0,
+                ReplacementWagonId = replacement?.Id,
+                ReplacementWagonNumberSnapshot = replacement?.WagonNumber,
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = SampleCreatedBy,
+                Description = SampleDescription
+            });
+        }
+
+        _context.WagonDetachments.AddRange(detachments);
         await _context.SaveChangesAsync();
     }
 

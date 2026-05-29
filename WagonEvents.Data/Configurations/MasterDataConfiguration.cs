@@ -34,6 +34,8 @@ public class WagonConfiguration : IEntityTypeConfiguration<Wagon>
         builder.Property(e => e.Id).UseIdentityColumn();
         builder.Ignore(e => e.Title);
         builder.Property(e => e.WagonNumber).IsRequired().HasColumnType("nvarchar(50)");
+        builder.Property(e => e.OwnershipType).IsRequired().HasColumnType("nvarchar(50)").HasDefaultValue("ملکی");
+        builder.Property(e => e.OwnerCompanySnapshot).IsRequired().HasColumnType("nvarchar(200)").HasDefaultValue("نورالرضا");
         builder.Property(e => e.IsActive).IsRequired().HasDefaultValue(true);
         builder.Property(e => e.CreatedAt).IsRequired().HasColumnType("datetime2");
         builder.Property(e => e.UpdatedAt).HasColumnType("datetime2");

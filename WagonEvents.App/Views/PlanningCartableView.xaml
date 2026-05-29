@@ -1,0 +1,38 @@
+<UserControl x:Class="WagonEvents.App.Views.PlanningCartableView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:WagonEvents.App.Controls"
+             FlowDirection="RightToLeft"
+             Language="fa-IR"
+             FontFamily="Tahoma"
+             Loaded="UserControl_Loaded">
+    <DockPanel Background="WhiteSmoke">
+        <Border DockPanel.Dock="Top" Background="White" Padding="16">
+            <StackPanel>
+                <TextBlock Text="کارتابل تأیید و تبدیل به رویداد" FontSize="22" FontWeight="Bold" />
+                <StackPanel Orientation="Horizontal" Margin="0 12 0 0">
+                    <controls:PersianDatePicker SelectedDate="{Binding SelectedDate, Mode=TwoWay}" Width="150" Margin="4" />
+                    <Button Content="تأیید انتخاب‌شده‌ها" Width="140" Margin="4" />
+                    <Button Content="تأیید همه موارد معتبر" Width="150" Margin="4" />
+                    <Button Content="ثبت توقف" Width="100" Margin="4" />
+                    <Button Content="جایگزینی واگن" Width="120" Margin="4" />
+                    <Button Content="لغو برنامه" Width="100" Margin="4" />
+                    <Button Content="تبدیل به رویداد" Width="120" Margin="4" />
+                    <Button Content="تولید برنامه‌های عقب‌افتاده" Command="{Binding GenerateCatchUpCommand}" Width="180" Margin="4" />
+                    <Button Content="بروزرسانی" Command="{Binding LoadCommand}" Width="100" Margin="4" />
+                </StackPanel>
+                <TextBlock Text="{Binding Message}" Foreground="#B91C1C" TextWrapping="Wrap" Margin="4" />
+            </StackPanel>
+        </Border>
+        <DataGrid ItemsSource="{Binding Items}" AutoGenerateColumns="False" IsReadOnly="True" Margin="16">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="منبع" Binding="{Binding SourceType}" />
+                <DataGridTextColumn Header="شناسه" Binding="{Binding SourceId}" />
+                <DataGridTextColumn Header="تاریخ" Binding="{Binding DatePersian}" />
+                <DataGridTextColumn Header="عنوان" Binding="{Binding Title}" />
+                <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" />
+                <DataGridTextColumn Header="توضیحات" Binding="{Binding Description}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

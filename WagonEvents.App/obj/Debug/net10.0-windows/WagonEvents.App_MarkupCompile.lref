@@ -1,8 +1,11 @@
-﻿
+﻿C:\Users\MA-PC\WagonEventsSystem\WagonEvents.App\obj\Debug\net10.0-windows\GeneratedInternalTypeHelper.g.cs
 FC:\Users\MA-PC\WagonEventsSystem\WagonEvents.App\App.xaml;;
 FC:\Users\MA-PC\WagonEventsSystem\WagonEvents.App\MainWindow.xaml;;
 FC:\Users\MA-PC\WagonEventsSystem\WagonEvents.App\Views\DashboardView.xaml;;
 FC:\Users\MA-PC\WagonEventsSystem\WagonEvents.App\Views\EventFormView.xaml;;
 FC:\Users\MA-PC\WagonEventsSystem\WagonEvents.App\Views\EventListView.xaml;;
+FC:\Users\MA-PC\WagonEventsSystem\WagonEvents.App\Views\MovementPlanCreateView.xaml;;
+FC:\Users\MA-PC\WagonEventsSystem\WagonEvents.App\Views\PlanningCartableView.xaml;;
+FC:\Users\MA-PC\WagonEventsSystem\WagonEvents.App\Views\RailwayMovementRequestView.xaml;;
 FC:\Users\MA-PC\WagonEventsSystem\WagonEvents.App\Views\ReportsView.xaml;;
 

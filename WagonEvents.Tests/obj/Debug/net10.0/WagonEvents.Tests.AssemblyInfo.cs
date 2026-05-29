@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WagonEvents.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d5d6170e0ffc12c1c906f3952015a6ecfd1a44eb")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8a07436f7b1a0ae66489c96efa121c2d55c2a16c")]
 [assembly: System.Reflection.AssemblyProductAttribute("WagonEvents.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WagonEvents.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -25,6 +25,18 @@ public class AppDbContext : DbContext
     public DbSet<CompanyRole> CompanyRoles => Set<CompanyRole>();
     public DbSet<ExactLocation> ExactLocations => Set<ExactLocation>();
     public DbSet<SampleDataRun> SampleDataRuns => Set<SampleDataRun>();
+    public DbSet<RailwayMovementRequest> RailwayMovementRequests => Set<RailwayMovementRequest>();
+    public DbSet<MovementProgram> MovementPrograms => Set<MovementProgram>();
+    public DbSet<MovementProgramDate> MovementProgramDates => Set<MovementProgramDate>();
+    public DbSet<MovementProgramLeg> MovementProgramLegs => Set<MovementProgramLeg>();
+    public DbSet<MovementProgramWagon> MovementProgramWagons => Set<MovementProgramWagon>();
+    public DbSet<MovementPlan> MovementPlans => Set<MovementPlan>();
+    public DbSet<MovementPlanException> MovementPlanExceptions => Set<MovementPlanException>();
+    public DbSet<FleetAllocation> FleetAllocations => Set<FleetAllocation>();
+    public DbSet<RentalType> RentalTypes => Set<RentalType>();
+    public DbSet<WagonRentalPlan> WagonRentalPlans => Set<WagonRentalPlan>();
+    public DbSet<WagonMaintenancePlan> WagonMaintenancePlans => Set<WagonMaintenancePlan>();
+    public DbSet<WagonDetachment> WagonDetachments => Set<WagonDetachment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -20,4 +20,22 @@ public interface INavigationService
     void NavigateToMasterData();
 
     void NavigateToDatabaseSettings();
+
+    void NavigateToRailwayMovementRequests();
+
+    void NavigateToMovementPlanCreate();
+
+    void NavigateToFleetAllocation();
+
+    void NavigateToReserveWagons();
+
+    void NavigateToRentalPlans();
+
+    void NavigateToMaintenancePlans();
+
+    void NavigateToDetachmentReplacement();
+
+    void NavigateToPlanningCartable();
+
+    void NavigateToPlanningReports();
 }

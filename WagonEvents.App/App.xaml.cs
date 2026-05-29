@@ -60,6 +60,10 @@ public partial class App : Application
         services.AddTransient<ISampleDataService, SampleDataService>();
         services.AddTransient<IDatabaseConnectionService, DatabaseConnectionService>();
         services.AddTransient<IDatabaseInitializerService, DatabaseInitializerService>();
+        services.AddTransient<IMovementDateGenerationService, MovementDateGenerationService>();
+        services.AddTransient<IWagonAvailabilityService, WagonAvailabilityService>();
+        services.AddTransient<IPlanningService, PlanningService>();
+        services.AddTransient<IPlanningOperationsService, PlanningOperationsService>();
 
         // سرویس‌های App
         services.AddSingleton<INavigationService, NavigationService>();
@@ -76,6 +80,15 @@ public partial class App : Application
         services.AddTransient<MasterDataViewModel>();
         services.AddTransient<SettingsViewModel>();
         services.AddTransient<DatabaseSettingsViewModel>();
+        services.AddTransient<RailwayMovementRequestViewModel>();
+        services.AddTransient<MovementPlanCreateViewModel>();
+        services.AddTransient<FleetAllocationViewModel>();
+        services.AddTransient<ReserveWagonsViewModel>();
+        services.AddTransient<RentalPlanViewModel>();
+        services.AddTransient<MaintenancePlanViewModel>();
+        services.AddTransient<DetachmentReplacementViewModel>();
+        services.AddTransient<PlanningCartableViewModel>();
+        services.AddTransient<PlanningReportsViewModel>();
 
         // پنجره اصلی
         services.AddTransient<MainWindow>();

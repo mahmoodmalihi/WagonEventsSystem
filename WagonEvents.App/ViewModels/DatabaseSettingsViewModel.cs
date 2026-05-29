@@ -50,6 +50,21 @@ public partial class DatabaseSettingsViewModel : ViewModelBase
     [ObservableProperty]
     private bool _canCreateSampleData1404 = true;
 
+    [ObservableProperty]
+    private bool _canInitializeDatabase;
+
+    [ObservableProperty]
+    private bool _areTablesInitialized;
+
+    [ObservableProperty]
+    private string _databaseConnectionStatus = "اتصال بررسی نشده است.";
+
+    [ObservableProperty]
+    private string _tablesInitializationStatus = "جداول هنوز ایجاد یا بروزرسانی نشده‌اند.";
+
+    [ObservableProperty]
+    private string _sampleData1404Status = "دیتای نمونه ایجاد نشده است.";
+
     public bool IsSqlServerAuthentication =>
         string.Equals(AuthenticationType, "SqlServer", StringComparison.OrdinalIgnoreCase);
 
@@ -94,11 +109,17 @@ public partial class DatabaseSettingsViewModel : ViewModelBase
             var connectionString = BuildCurrentConnectionString();
             var result = await _connectionService.TestConnectionWithMessageAsync(connectionString);
             IsConnectionTestSuccess = result.IsSuccess;
-            ConnectionTestResult = result.Message;
+            CanInitializeDatabase = result.IsSuccess;
+            DatabaseConnectionStatus = result.IsSuccess ? "اتصال برقرار است." : "اتصال به دیتابیس برقرار نیست.";
+            ConnectionTestResult = result.IsSuccess ? "اتصال برقرار است." : result.Message;
+            if (result.IsSuccess)
+                await RefreshSampleDataStateAsync();
         }
         catch (Exception ex)
         {
             IsConnectionTestSuccess = false;
+            CanInitializeDatabase = false;
+            DatabaseConnectionStatus = "اتصال به دیتابیس برقرار نیست.";
             ConnectionTestResult = $"اتصال به دیتابیس برقرار نشد. جزئیات خطا: {GetDetailedError(ex)}";
         }
         finally
@@ -132,6 +153,11 @@ public partial class DatabaseSettingsViewModel : ViewModelBase
         _settingsService.Save(settings);
         ConnectionTestResult = "تنظیمات با موفقیت ذخیره شد.";
         IsConnectionTestSuccess = true;
+        CanInitializeDatabase = false;
+        AreTablesInitialized = false;
+        DatabaseConnectionStatus = "اتصال بررسی نشده است.";
+        TablesInitializationStatus = "جداول هنوز ایجاد یا بروزرسانی نشده‌اند.";
+        SampleData1404Status = "دیتای نمونه ایجاد نشده است.";
     }
 
     [RelayCommand]
@@ -154,14 +180,19 @@ public partial class DatabaseSettingsViewModel : ViewModelBase
             await DatabaseSchemaUpdater.EnsureSchemaAsync(context);
             await DatabaseSeeder.SeedAsync(context);
 
-            ConnectionTestResult = "جداول با موفقیت ایجاد یا بروزرسانی شدند.";
+            ConnectionTestResult = "جداول دیتابیس با موفقیت ایجاد یا بروزرسانی شدند.";
             IsConnectionTestSuccess = true;
+            CanInitializeDatabase = true;
+            AreTablesInitialized = true;
+            TablesInitializationStatus = "جداول آماده هستند.";
             await RefreshSampleDataStateAsync();
         }
         catch (Exception ex)
         {
             IsConnectionTestSuccess = false;
-            ConnectionTestResult = $"خطا در ایجاد یا بروزرسانی جداول. جزئیات خطا: {GetDetailedError(ex)}";
+            AreTablesInitialized = false;
+            TablesInitializationStatus = "جداول هنوز ایجاد یا بروزرسانی نشده‌اند.";
+            ConnectionTestResult = $"بروزرسانی دیتابیس با خطا مواجه شد. جزئیات خطا: {GetDetailedError(ex)}";
         }
         finally
         {
@@ -205,13 +236,22 @@ public partial class DatabaseSettingsViewModel : ViewModelBase
             var options = _connectionService.GetDbContextOptions(connectionString);
             await using var context = new AppDbContext(options);
             var service = new SampleDataService(context);
-            CanCreateSampleData1404 = !await service.HasSampleData1404Async();
-            if (!CanCreateSampleData1404)
+            AreTablesInitialized = await HasRequiredTablesAsync(context);
+            TablesInitializationStatus = AreTablesInitialized ? "جداول آماده هستند." : "جداول هنوز ایجاد یا بروزرسانی نشده‌اند.";
+            var hasSampleData = AreTablesInitialized && await service.HasSampleData1404Async();
+            CanCreateSampleData1404 = AreTablesInitialized && !hasSampleData;
+            SampleData1404Status = hasSampleData
+                ? "دیتای نمونه سال ۱۴۰۴ قبلاً ایجاد شده است."
+                : "دیتای نمونه ایجاد نشده است.";
+            if (hasSampleData)
                 ConnectionTestResult = "دیتای نمونه سال ۱۴۰۴ قبلاً ایجاد شده است.";
         }
         catch
         {
-            CanCreateSampleData1404 = true;
+            AreTablesInitialized = false;
+            CanCreateSampleData1404 = false;
+            TablesInitializationStatus = "جداول هنوز ایجاد یا بروزرسانی نشده‌اند.";
+            SampleData1404Status = "دیتای نمونه ایجاد نشده است.";
         }
     }
 
@@ -251,6 +291,7 @@ public partial class DatabaseSettingsViewModel : ViewModelBase
                 CanCreateSampleData1404 = false;
                 IsConnectionTestSuccess = false;
                 ConnectionTestResult = "دیتای نمونه سال ۱۴۰۴ قبلاً ایجاد شده است.";
+                SampleData1404Status = "دیتای نمونه سال ۱۴۰۴ قبلاً ایجاد شده است.";
                 return;
             }
 
@@ -269,6 +310,7 @@ public partial class DatabaseSettingsViewModel : ViewModelBase
                 CanCreateSampleData1404 = false;
                 IsConnectionTestSuccess = true;
                 ConnectionTestResult = "دیتای نمونه سال ۱۴۰۴ با موفقیت ایجاد شد.";
+                SampleData1404Status = "دیتای نمونه سال ۱۴۰۴ با موفقیت ایجاد شد.";
             }
             else
             {
@@ -303,6 +345,18 @@ public partial class DatabaseSettingsViewModel : ViewModelBase
             _ = await context.CompanyRoles.Take(1).CountAsync();
             _ = await context.ExactLocations.Take(1).CountAsync();
             _ = await context.SampleDataRuns.Take(1).CountAsync();
+            _ = await context.RailwayMovementRequests.Take(1).CountAsync();
+            _ = await context.MovementPrograms.Take(1).CountAsync();
+            _ = await context.MovementProgramDates.Take(1).CountAsync();
+            _ = await context.MovementProgramLegs.Take(1).CountAsync();
+            _ = await context.MovementProgramWagons.Take(1).CountAsync();
+            _ = await context.MovementPlans.Take(1).CountAsync();
+            _ = await context.MovementPlanExceptions.Take(1).CountAsync();
+            _ = await context.FleetAllocations.Take(1).CountAsync();
+            _ = await context.RentalTypes.Take(1).CountAsync();
+            _ = await context.WagonRentalPlans.Take(1).CountAsync();
+            _ = await context.WagonMaintenancePlans.Take(1).CountAsync();
+            _ = await context.WagonDetachments.Take(1).CountAsync();
             return true;
         }
         catch

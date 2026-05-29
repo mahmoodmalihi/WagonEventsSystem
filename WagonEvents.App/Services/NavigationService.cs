@@ -52,4 +52,22 @@ public class NavigationService : INavigationService
     {
         NavigateTo<DatabaseSettingsViewModel>();
     }
+
+    public void NavigateToRailwayMovementRequests() => NavigateTo<RailwayMovementRequestViewModel>();
+
+    public void NavigateToMovementPlanCreate() => NavigateTo<MovementPlanCreateViewModel>();
+
+    public void NavigateToFleetAllocation() => NavigateTo<FleetAllocationViewModel>();
+
+    public void NavigateToReserveWagons() => NavigateTo<ReserveWagonsViewModel>();
+
+    public void NavigateToRentalPlans() => NavigateTo<RentalPlanViewModel>();
+
+    public void NavigateToMaintenancePlans() => NavigateTo<MaintenancePlanViewModel>();
+
+    public void NavigateToDetachmentReplacement() => NavigateTo<DetachmentReplacementViewModel>();
+
+    public void NavigateToPlanningCartable() => NavigateTo<PlanningCartableViewModel>();
+
+    public void NavigateToPlanningReports() => NavigateTo<PlanningReportsViewModel>();
 }

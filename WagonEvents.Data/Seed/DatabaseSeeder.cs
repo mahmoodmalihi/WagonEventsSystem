@@ -14,5 +14,6 @@ public static class DatabaseSeeder
     {
         await StatusDetailSeeder.SeedAsync(context);
         await MasterDataSeeder.SeedAsync(context);
+        await PlanningDataSeeder.SeedAsync(context);
     }
 }

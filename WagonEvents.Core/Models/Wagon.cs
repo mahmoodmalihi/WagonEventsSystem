@@ -6,5 +6,9 @@ public class Wagon : MasterDataEntity
 
     public int? WagonTypeId { get; set; }
 
+    public string OwnershipType { get; set; } = "ملکی";
+
+    public string OwnerCompanySnapshot { get; set; } = "نورالرضا";
+
     public WagonType? WagonType { get; set; }
 }

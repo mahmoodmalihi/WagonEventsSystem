@@ -91,7 +91,7 @@ namespace WagonEvents.App.Controls {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri("/WagonEvents.App;V1.0.0.0;component/controls/persiandatepicker.xaml", System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/WagonEvents.App;component/controls/persiandatepicker.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\..\Controls\PersianDatePicker.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);

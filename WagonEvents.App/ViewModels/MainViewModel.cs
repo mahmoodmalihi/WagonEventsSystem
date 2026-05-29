@@ -76,6 +76,16 @@ public partial class MainViewModel : ViewModelBase
         _navigationService.NavigateToDatabaseSettings();
     }
 
+    [RelayCommand] private void OpenRailwayMovementRequests() { StartupMessage = string.Empty; _navigationService.NavigateToRailwayMovementRequests(); }
+    [RelayCommand] private void OpenMovementPlanCreate() { StartupMessage = string.Empty; _navigationService.NavigateToMovementPlanCreate(); }
+    [RelayCommand] private void OpenFleetAllocation() { StartupMessage = string.Empty; _navigationService.NavigateToFleetAllocation(); }
+    [RelayCommand] private void OpenReserveWagons() { StartupMessage = string.Empty; _navigationService.NavigateToReserveWagons(); }
+    [RelayCommand] private void OpenRentalPlans() { StartupMessage = string.Empty; _navigationService.NavigateToRentalPlans(); }
+    [RelayCommand] private void OpenMaintenancePlans() { StartupMessage = string.Empty; _navigationService.NavigateToMaintenancePlans(); }
+    [RelayCommand] private void OpenDetachmentReplacement() { StartupMessage = string.Empty; _navigationService.NavigateToDetachmentReplacement(); }
+    [RelayCommand] private void OpenPlanningCartable() { StartupMessage = string.Empty; _navigationService.NavigateToPlanningCartable(); }
+    [RelayCommand] private void OpenPlanningReports() { StartupMessage = string.Empty; _navigationService.NavigateToPlanningReports(); }
+
     public async Task InitializeStartupAsync()
     {
         var settings = _databaseSettingsService.Load();

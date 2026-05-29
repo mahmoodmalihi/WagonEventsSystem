@@ -25,6 +25,8 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0" Grid.ColumnSpan="2"
@@ -63,7 +65,11 @@
             <StackPanel Grid.Row="8" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0 20 0 0">
                 <Button Content="تست اتصال" Command="{Binding TestConnectionCommand}" Width="140" Margin="0 0 8 0" />
                 <Button Content="ذخیره تنظیمات" Command="{Binding SaveSettingsCommand}" Width="140" Margin="0 0 8 0" />
-                <Button Content="ایجاد / بروزرسانی جداول" Command="{Binding InitializeDatabaseCommand}" Width="220" Margin="0 0 8 0" />
+                <Button Content="ایجاد / بروزرسانی جداول دیتابیس"
+                        Command="{Binding InitializeDatabaseCommand}"
+                        IsEnabled="{Binding CanInitializeDatabase}"
+                        Width="250"
+                        Margin="0 0 8 0" />
                 <Button Content="ایجاد دیتای نمونه سال ۱۴۰۴"
                         Command="{Binding CreateSampleData1404Command}"
                         IsEnabled="{Binding CanCreateSampleData1404}"
@@ -71,6 +77,31 @@
             </StackPanel>
 
             <TextBlock Grid.Row="9" Grid.ColumnSpan="2" Text="{Binding ConnectionTestResult}" Margin="0 16 0 0" FontSize="14" TextWrapping="Wrap" />
+
+            <Border Grid.Row="10" Grid.ColumnSpan="2"
+                    Background="White"
+                    BorderBrush="#D1D5DB"
+                    BorderThickness="1"
+                    Padding="10"
+                    Margin="0 12 0 0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="وضعیت اتصال:" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding DatabaseConnectionStatus}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="وضعیت جداول:" FontWeight="SemiBold" Margin="0 6 0 0" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding TablesInitializationStatus}" TextWrapping="Wrap" Margin="0 6 0 0" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="وضعیت دیتای نمونه:" FontWeight="SemiBold" Margin="0 6 0 0" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SampleData1404Status}" TextWrapping="Wrap" Margin="0 6 0 0" />
+                </Grid>
+            </Border>
         </Grid>
     </Border>
 </UserControl>

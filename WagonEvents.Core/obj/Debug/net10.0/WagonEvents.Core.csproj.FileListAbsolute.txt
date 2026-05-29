@@ -5,6 +5,7 @@ C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Core\obj\Debug\net10.0\WagonEvents.
 C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Core\obj\Debug\net10.0\WagonEvents.Core.AssemblyInfoInputs.cache
 C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Core\obj\Debug\net10.0\WagonEvents.Core.AssemblyInfo.cs
 C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Core\obj\Debug\net10.0\WagonEvents.Core.csproj.CoreCompileInputs.cache
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Core\obj\Debug\net10.0\WagonEvents.Core.sourcelink.json
 C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Core\obj\Debug\net10.0\WagonEvents.Core.dll
 C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Core\obj\Debug\net10.0\refint\WagonEvents.Core.dll
 C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Core\obj\Debug\net10.0\WagonEvents.Core.pdb

@@ -32,6 +32,33 @@
         <DataTemplate DataType="{x:Type viewModels:DatabaseSettingsViewModel}">
             <views:DatabaseSettingsView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:RailwayMovementRequestViewModel}">
+            <views:RailwayMovementRequestView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:MovementPlanCreateViewModel}">
+            <views:MovementPlanCreateView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:FleetAllocationViewModel}">
+            <views:FleetWorkspaceView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:ReserveWagonsViewModel}">
+            <views:FleetWorkspaceView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:RentalPlanViewModel}">
+            <views:FleetWorkspaceView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:MaintenancePlanViewModel}">
+            <views:FleetWorkspaceView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:DetachmentReplacementViewModel}">
+            <views:FleetWorkspaceView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:PlanningCartableViewModel}">
+            <views:PlanningCartableView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:PlanningReportsViewModel}">
+            <views:FleetWorkspaceView />
+        </DataTemplate>
     </Window.Resources>
 
     <DockPanel>
@@ -42,6 +69,17 @@
                 <MenuItem Header="ثبت رویداد جدید" Command="{Binding OpenEventFormCommand}" />
             </MenuItem>
             <MenuItem Header="گزارش‌ها" Command="{Binding OpenReportsCommand}" />
+            <MenuItem Header="برنامه‌ریزی، تخصیص و کنترل ناوگان">
+                <MenuItem Header="برنامه‌های اعلامی راه‌آهن" Command="{Binding OpenRailwayMovementRequestsCommand}" />
+                <MenuItem Header="تعریف برنامه حرکت" Command="{Binding OpenMovementPlanCreateCommand}" />
+                <MenuItem Header="تخصیص واگن" Command="{Binding OpenFleetAllocationCommand}" />
+                <MenuItem Header="واگن‌های رزرو" Command="{Binding OpenReserveWagonsCommand}" />
+                <MenuItem Header="برنامه اجاره واگن" Command="{Binding OpenRentalPlansCommand}" />
+                <MenuItem Header="برنامه تعمیرات و خواب واگن" Command="{Binding OpenMaintenancePlansCommand}" />
+                <MenuItem Header="ثبت انفصال و جایگزینی" Command="{Binding OpenDetachmentReplacementCommand}" />
+                <MenuItem Header="کارتابل تأیید و تبدیل به رویداد" Command="{Binding OpenPlanningCartableCommand}" />
+                <MenuItem Header="گزارش‌های سیر و تخصیص" Command="{Binding OpenPlanningReportsCommand}" />
+            </MenuItem>
             <MenuItem Header="اطلاعات پایه" Command="{Binding OpenMasterDataCommand}" />
             <MenuItem Header="تنظیمات">
                 <MenuItem Header="تنظیمات دیتابیس" Command="{Binding OpenDatabaseSettingsCommand}" />
