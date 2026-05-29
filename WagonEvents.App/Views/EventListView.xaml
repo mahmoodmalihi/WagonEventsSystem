@@ -1,0 +1,162 @@
+<UserControl x:Class="WagonEvents.App.Views.EventListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:WagonEvents.App.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="720"
+             d:DesignWidth="1200"
+             FlowDirection="RightToLeft"
+             Language="fa-IR"
+             FontFamily="Tahoma"
+             Loaded="UserControl_Loaded">
+    <Grid Background="#F5F7FA" Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="لیست رویدادها"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Margin="0 0 0 12"
+                   HorizontalAlignment="Right" />
+
+        <Border Grid.Row="1"
+                Background="White"
+                BorderBrush="#D8DEE9"
+                BorderThickness="1"
+                Padding="12"
+                Margin="0 0 0 12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <WrapPanel Grid.Row="0">
+                    <TextBlock Text="از تاریخ" VerticalAlignment="Center" Margin="8 4" />
+                    <controls:PersianDatePicker SelectedDate="{Binding FromDate, Mode=TwoWay}" Placeholder="از تاریخ" Width="140" Margin="4" />
+                    <TextBlock Text="تا تاریخ" VerticalAlignment="Center" Margin="8 4" />
+                    <controls:PersianDatePicker SelectedDate="{Binding ToDate, Mode=TwoWay}" Placeholder="تا تاریخ" Width="140" Margin="4" />
+                    <TextBlock Text="شماره واگن" VerticalAlignment="Center" Margin="8 4" />
+                    <ComboBox Style="{StaticResource SearchableComboBoxStyle}" Width="150" ItemsSource="{Binding Wagons}" SelectedValue="{Binding WagonNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="WagonNumber" DisplayMemberPath="DisplayTitle" />
+                    <TextBlock Text="نوع واگن" VerticalAlignment="Center" Margin="8 4" />
+                    <ComboBox Style="{StaticResource SearchableComboBoxStyle}" Width="150" ItemsSource="{Binding WagonTypes}" SelectedValue="{Binding WagonType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Title" DisplayMemberPath="Title" />
+                    <TextBlock Text="وضعیت" VerticalAlignment="Center" Margin="8 4" />
+                    <ComboBox Style="{StaticResource SearchableComboBoxStyle}" Width="120" ItemsSource="{Binding StatusOptions}" SelectedValue="{Binding Status, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Value" DisplayMemberPath="Title" />
+                    <TextBlock Text="دسته وضعیت" VerticalAlignment="Center" Margin="8 4" />
+                    <ComboBox Style="{StaticResource SearchableComboBoxStyle}" Width="150" ItemsSource="{Binding StatusLevel1Items}" SelectedValue="{Binding StatusSub1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Title" DisplayMemberPath="Title" />
+                    <TextBlock Text="زیر دسته وضعیت" VerticalAlignment="Center" Margin="8 4" />
+                    <ComboBox Style="{StaticResource SearchableComboBoxStyle}" Width="150" ItemsSource="{Binding StatusLevel2Items}" SelectedValue="{Binding StatusSub2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Title" DisplayMemberPath="Title" />
+                    <TextBlock Text="شرح وضعیت" VerticalAlignment="Center" Margin="8 4" />
+                    <ComboBox Style="{StaticResource SearchableComboBoxStyle}" Width="160" ItemsSource="{Binding StatusLevel3Items}" SelectedValue="{Binding StatusSub3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Title" DisplayMemberPath="Title" />
+                    <TextBlock Text="شرکت پیمانکار" VerticalAlignment="Center" Margin="8 4" />
+                    <ComboBox Style="{StaticResource SearchableComboBoxStyle}" Width="180" ItemsSource="{Binding Contractors}" SelectedValue="{Binding CompanyContractor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Title" DisplayMemberPath="Title" />
+                    <TextBlock Text="نقش شرکت" VerticalAlignment="Center" Margin="8 4" />
+                    <ComboBox Style="{StaticResource SearchableComboBoxStyle}" Width="130" ItemsSource="{Binding CompanyRoles}" SelectedValue="{Binding CompanyContractorRole, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Title" DisplayMemberPath="Title" />
+                    <TextBlock Text="کد مسیر" VerticalAlignment="Center" Margin="8 4" />
+                    <ComboBox Style="{StaticResource SearchableComboBoxStyle}" Width="190" ItemsSource="{Binding Routes}" SelectedValue="{Binding RouteCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="RouteCode" DisplayMemberPath="DisplayTitle" />
+                    <TextBlock Text="مبدأ" VerticalAlignment="Center" Margin="8 4" />
+                    <ComboBox Style="{StaticResource SearchableComboBoxStyle}" Width="140" ItemsSource="{Binding Stations}" SelectedValue="{Binding FromStation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Title" DisplayMemberPath="DisplayTitle" />
+                    <TextBlock Text="مقصد" VerticalAlignment="Center" Margin="8 4" />
+                    <ComboBox Style="{StaticResource SearchableComboBoxStyle}" Width="140" ItemsSource="{Binding Stations}" SelectedValue="{Binding ToStation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Title" DisplayMemberPath="DisplayTitle" />
+                    <TextBlock Text="محل دقیق" VerticalAlignment="Center" Margin="8 4" />
+                    <ComboBox Style="{StaticResource SearchableComboBoxStyle}" Width="150" ItemsSource="{Binding ExactLocations}" SelectedValue="{Binding Location3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Title" DisplayMemberPath="Title" />
+                </WrapPanel>
+
+                <StackPanel Grid.Row="1"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Left"
+                            Margin="0 10 0 0">
+                    <Button Content="جستجو" Command="{Binding SearchCommand}" Width="110" Margin="4" />
+                    <Button Content="پاک کردن فیلتر" Command="{Binding ClearFiltersCommand}" Width="130" Margin="4" />
+                    <Button Content="ثبت رویداد جدید" Command="{Binding NewEventCommand}" Width="140" Margin="4" />
+                    <Button Content="ویرایش" Command="{Binding EditCommand}" Width="100" Margin="4" />
+                    <Button Content="حذف" Command="{Binding DeleteCommand}" Width="100" Margin="4" />
+                    <Button Content="خروجی اکسل" Command="{Binding ExportExcelCommand}" Width="120" Margin="4" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding Events}"
+                  SelectedItem="{Binding SelectedEvent, Mode=TwoWay}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  IsReadOnly="True"
+                  EnableRowVirtualization="True"
+                  EnableColumnVirtualization="True"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  RowHeaderWidth="0"
+                  SelectionMode="Single"
+                  Background="White"
+                  BorderBrush="#D8DEE9"
+                  BorderThickness="1"
+                  HorizontalScrollBarVisibility="Auto"
+                  VerticalScrollBarVisibility="Auto">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="شناسه" Binding="{Binding EventId}" Width="70" />
+                <DataGridTextColumn Header="تاریخ رویداد" Binding="{Binding EventDatePersian}" Width="110" />
+                <DataGridTextColumn Header="شماره واگن" Binding="{Binding WagonNumber}" Width="120" />
+                <DataGridTextColumn Header="نوع واگن" Binding="{Binding WagonType}" Width="110" />
+                <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="100" />
+                <DataGridTextColumn Header="دسته وضعیت" Binding="{Binding StatusSub1}" Width="140" />
+                <DataGridTextColumn Header="زیر دسته" Binding="{Binding StatusSub2}" Width="140" />
+                <DataGridTextColumn Header="شرح وضعیت" Binding="{Binding StatusSub3}" Width="160" />
+                <DataGridTextColumn Header="شهر / منطقه" Binding="{Binding Location1}" Width="130" />
+                <DataGridTextColumn Header="محل استقرار" Binding="{Binding Location2}" Width="130" />
+                <DataGridTextColumn Header="محل دقیق" Binding="{Binding Location3}" Width="140" />
+                <DataGridTextColumn Header="کد مسیر" Binding="{Binding RouteCode}" Width="90" />
+                <DataGridTextColumn Header="مبدأ" Binding="{Binding FromStation}" Width="120" />
+                <DataGridTextColumn Header="مقصد" Binding="{Binding ToStation}" Width="120" />
+                <DataGridTextColumn Header="مسافت کیلومتر" Binding="{Binding DistanceKm}" Width="110" />
+                <DataGridTextColumn Header="شرکت پیمانکار / بهره‌بردار" Binding="{Binding CompanyContractor}" Width="190" />
+                <DataGridTextColumn Header="نقش شرکت" Binding="{Binding CompanyContractorRole}" Width="120" />
+                <DataGridTextColumn Header="ثبت کننده" Binding="{Binding CreatedBy}" Width="120" />
+                <DataGridTextColumn Header="تاریخ ثبت" Binding="{Binding CreatedAtPersian}" Width="150" />
+                <DataGridTextColumn Header="توضیحات" Binding="{Binding Description}" Width="220" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Grid Grid.Row="3" Margin="0 10 0 0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <Button Content="اول" Command="{Binding FirstPageCommand}" Width="70" Margin="4" />
+                <Button Content="قبلی" Command="{Binding PreviousPageCommand}" Width="70" Margin="4" />
+                <Button Content="بعدی" Command="{Binding NextPageCommand}" Width="70" Margin="4" />
+                <Button Content="آخر" Command="{Binding LastPageCommand}" Width="70" Margin="4" />
+            </StackPanel>
+
+            <TextBlock Grid.Column="1"
+                       Text="{Binding PageInfo}"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       FontWeight="SemiBold" />
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="تعداد در صفحه" VerticalAlignment="Center" Margin="8 0" />
+                <TextBox Text="{Binding PageSize, UpdateSourceTrigger=PropertyChanged}" Width="60" />
+            </StackPanel>
+        </Grid>
+
+        <DockPanel Grid.Row="4" Margin="0 8 0 0">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="#374151" DockPanel.Dock="Right" />
+            <TextBlock Text="{Binding BusyMessage}"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}"
+                       Foreground="#0F766E"
+                       HorizontalAlignment="Left" />
+        </DockPanel>
+    </Grid>
+</UserControl>

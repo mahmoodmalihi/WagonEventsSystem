@@ -1,0 +1,356 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.EntityFrameworkCore;
+using System.Windows;
+using WagonEvents.Core.Models;
+using WagonEvents.Data.DbContexts;
+using WagonEvents.Data.Seed;
+using WagonEvents.Data.Services;
+
+namespace WagonEvents.App.ViewModels;
+
+/// <summary>
+/// ViewModel صفحه تنظیمات دیتابیس
+/// </summary>
+public partial class DatabaseSettingsViewModel : ViewModelBase
+{
+    private readonly IDatabaseSettingsService _settingsService;
+    private readonly IDatabaseConnectionService _connectionService;
+
+    [ObservableProperty]
+    private string _serverName = string.Empty;
+
+    [ObservableProperty]
+    private string _port = string.Empty;
+
+    [ObservableProperty]
+    private string _databaseName = string.Empty;
+
+    [ObservableProperty]
+    private string _authenticationType = "Windows";
+
+    [ObservableProperty]
+    private string _username = string.Empty;
+
+    [ObservableProperty]
+    private string _password = string.Empty;
+
+    [ObservableProperty]
+    private bool _encryptConnection = true;
+
+    [ObservableProperty]
+    private bool _trustServerCertificate;
+
+    [ObservableProperty]
+    private string _connectionTestResult = string.Empty;
+
+    [ObservableProperty]
+    private bool _isConnectionTestSuccess;
+
+    [ObservableProperty]
+    private bool _canCreateSampleData1404 = true;
+
+    public bool IsSqlServerAuthentication =>
+        string.Equals(AuthenticationType, "SqlServer", StringComparison.OrdinalIgnoreCase);
+
+    public DatabaseSettingsViewModel(
+        IDatabaseSettingsService settingsService,
+        IDatabaseConnectionService connectionService)
+    {
+        _settingsService = settingsService;
+        _connectionService = connectionService;
+        LoadSettings();
+    }
+
+    private void LoadSettings()
+    {
+        var settings = _settingsService.Load();
+        ServerName = settings.ServerName;
+        Port = settings.Port ?? string.Empty;
+        DatabaseName = settings.DatabaseName;
+        AuthenticationType = settings.AuthenticationType;
+        Username = settings.Username ?? string.Empty;
+        EncryptConnection = settings.EncryptConnection;
+        TrustServerCertificate = settings.TrustServerCertificate;
+    }
+
+    partial void OnAuthenticationTypeChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsSqlServerAuthentication));
+    }
+
+    [RelayCommand]
+    private async Task TestConnectionAsync()
+    {
+        IsBusy = true;
+        BusyMessage = "در حال بررسی اتصال...";
+        ConnectionTestResult = string.Empty;
+
+        try
+        {
+            if (!ValidateCurrentSettings())
+                return;
+
+            var connectionString = BuildCurrentConnectionString();
+            var result = await _connectionService.TestConnectionWithMessageAsync(connectionString);
+            IsConnectionTestSuccess = result.IsSuccess;
+            ConnectionTestResult = result.Message;
+        }
+        catch (Exception ex)
+        {
+            IsConnectionTestSuccess = false;
+            ConnectionTestResult = $"اتصال به دیتابیس برقرار نشد. جزئیات خطا: {GetDetailedError(ex)}";
+        }
+        finally
+        {
+            IsBusy = false;
+            BusyMessage = string.Empty;
+        }
+    }
+
+    [RelayCommand]
+    private void SaveSettings()
+    {
+        var currentSettings = _settingsService.Load();
+        var encryptedPassword = string.IsNullOrEmpty(Password) &&
+                                string.Equals(AuthenticationType, "SqlServer", StringComparison.OrdinalIgnoreCase)
+            ? currentSettings.EncryptedPassword
+            : _settingsService.EncryptPassword(Password);
+
+        var settings = new DatabaseSettings
+        {
+            ServerName = ServerName,
+            Port = string.IsNullOrWhiteSpace(Port) ? null : Port.Trim(),
+            DatabaseName = DatabaseName,
+            AuthenticationType = AuthenticationType,
+            Username = Username,
+            EncryptedPassword = encryptedPassword,
+            EncryptConnection = EncryptConnection,
+            TrustServerCertificate = TrustServerCertificate
+        };
+
+        _settingsService.Save(settings);
+        ConnectionTestResult = "تنظیمات با موفقیت ذخیره شد.";
+        IsConnectionTestSuccess = true;
+    }
+
+    [RelayCommand]
+    private async Task InitializeDatabaseAsync()
+    {
+        IsBusy = true;
+        BusyMessage = "در حال ایجاد یا بروزرسانی جداول...";
+        ConnectionTestResult = string.Empty;
+
+        try
+        {
+            if (!ValidateCurrentSettings())
+                return;
+
+            var connectionString = BuildCurrentConnectionString();
+            var options = _connectionService.GetDbContextOptions(connectionString);
+
+            await using var context = new AppDbContext(options);
+            await context.Database.EnsureCreatedAsync();
+            await DatabaseSchemaUpdater.EnsureSchemaAsync(context);
+            await DatabaseSeeder.SeedAsync(context);
+
+            ConnectionTestResult = "جداول با موفقیت ایجاد یا بروزرسانی شدند.";
+            IsConnectionTestSuccess = true;
+            await RefreshSampleDataStateAsync();
+        }
+        catch (Exception ex)
+        {
+            IsConnectionTestSuccess = false;
+            ConnectionTestResult = $"خطا در ایجاد یا بروزرسانی جداول. جزئیات خطا: {GetDetailedError(ex)}";
+        }
+        finally
+        {
+            IsBusy = false;
+            BusyMessage = string.Empty;
+        }
+    }
+
+    private string BuildCurrentConnectionString()
+    {
+        var currentSettings = _settingsService.Load();
+        var encryptedPassword = string.IsNullOrEmpty(Password) &&
+                                string.Equals(AuthenticationType, "SqlServer", StringComparison.OrdinalIgnoreCase)
+            ? currentSettings.EncryptedPassword
+            : _settingsService.EncryptPassword(Password);
+
+        var settings = new DatabaseSettings
+        {
+            ServerName = ServerName,
+            Port = string.IsNullOrWhiteSpace(Port) ? null : Port.Trim(),
+            DatabaseName = DatabaseName,
+            AuthenticationType = AuthenticationType,
+            Username = Username,
+            EncryptedPassword = encryptedPassword,
+            EncryptConnection = EncryptConnection,
+            TrustServerCertificate = TrustServerCertificate
+        };
+
+        return _settingsService.BuildConnectionString(settings);
+    }
+
+    [RelayCommand]
+    public async Task RefreshSampleDataStateAsync()
+    {
+        try
+        {
+            if (!ValidateCurrentSettings())
+                return;
+
+            var connectionString = BuildCurrentConnectionString();
+            var options = _connectionService.GetDbContextOptions(connectionString);
+            await using var context = new AppDbContext(options);
+            var service = new SampleDataService(context);
+            CanCreateSampleData1404 = !await service.HasSampleData1404Async();
+            if (!CanCreateSampleData1404)
+                ConnectionTestResult = "دیتای نمونه سال ۱۴۰۴ قبلاً ایجاد شده است.";
+        }
+        catch
+        {
+            CanCreateSampleData1404 = true;
+        }
+    }
+
+    [RelayCommand]
+    private async Task CreateSampleData1404Async()
+    {
+        IsBusy = true;
+        BusyMessage = "در حال ایجاد دیتای نمونه سال ۱۴۰۴...";
+        ConnectionTestResult = string.Empty;
+
+        try
+        {
+            if (!ValidateCurrentSettings())
+                return;
+
+            var connectionString = BuildCurrentConnectionString();
+            var connectionResult = await _connectionService.TestConnectionWithMessageAsync(connectionString);
+            if (!connectionResult.IsSuccess)
+            {
+                IsConnectionTestSuccess = false;
+                ConnectionTestResult = "ابتدا اتصال به دیتابیس را بررسی کنید.";
+                return;
+            }
+
+            var options = _connectionService.GetDbContextOptions(connectionString);
+            await using var context = new AppDbContext(options);
+            if (!await HasRequiredTablesAsync(context))
+            {
+                IsConnectionTestSuccess = false;
+                ConnectionTestResult = "ابتدا جداول دیتابیس را ایجاد یا بروزرسانی کنید.";
+                return;
+            }
+
+            var sampleService = new SampleDataService(context);
+            if (await sampleService.HasSampleData1404Async())
+            {
+                CanCreateSampleData1404 = false;
+                IsConnectionTestSuccess = false;
+                ConnectionTestResult = "دیتای نمونه سال ۱۴۰۴ قبلاً ایجاد شده است.";
+                return;
+            }
+
+            var confirm = MessageBox.Show(
+                "آیا از ایجاد دیتای نمونه سال ۱۴۰۴ مطمئن هستید؟",
+                "تأیید ایجاد دیتای نمونه",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (confirm != MessageBoxResult.Yes)
+                return;
+
+            var result = await sampleService.CreateSampleData1404Async("database-settings");
+            if (result.IsSuccess)
+            {
+                CanCreateSampleData1404 = false;
+                IsConnectionTestSuccess = true;
+                ConnectionTestResult = "دیتای نمونه سال ۱۴۰۴ با موفقیت ایجاد شد.";
+            }
+            else
+            {
+                IsConnectionTestSuccess = false;
+                ConnectionTestResult = result.ErrorMessage ?? "خطا در ایجاد دیتای نمونه سال ۱۴۰۴.";
+            }
+        }
+        catch (Exception ex)
+        {
+            IsConnectionTestSuccess = false;
+            ConnectionTestResult = $"خطا در ایجاد دیتای نمونه سال ۱۴۰۴. جزئیات خطا: {GetDetailedError(ex)}";
+        }
+        finally
+        {
+            IsBusy = false;
+            BusyMessage = string.Empty;
+        }
+    }
+
+    private static async Task<bool> HasRequiredTablesAsync(AppDbContext context)
+    {
+        try
+        {
+            _ = await context.WagonTypes.Take(1).CountAsync();
+            _ = await context.Wagons.Take(1).CountAsync();
+            _ = await context.StatusLevel1.Take(1).CountAsync();
+            _ = await context.StatusLevel2.Take(1).CountAsync();
+            _ = await context.StatusLevel3.Take(1).CountAsync();
+            _ = await context.Stations.Take(1).CountAsync();
+            _ = await context.Routes.Take(1).CountAsync();
+            _ = await context.Contractors.Take(1).CountAsync();
+            _ = await context.CompanyRoles.Take(1).CountAsync();
+            _ = await context.ExactLocations.Take(1).CountAsync();
+            _ = await context.SampleDataRuns.Take(1).CountAsync();
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private bool ValidateCurrentSettings()
+    {
+        if (string.IsNullOrWhiteSpace(ServerName))
+        {
+            IsConnectionTestSuccess = false;
+            ConnectionTestResult = "نام سرور یا IP الزامی است.";
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(DatabaseName))
+        {
+            IsConnectionTestSuccess = false;
+            ConnectionTestResult = "نام دیتابیس الزامی است.";
+            return false;
+        }
+
+        if (IsSqlServerAuthentication)
+        {
+            if (string.IsNullOrWhiteSpace(Username))
+            {
+                IsConnectionTestSuccess = false;
+                ConnectionTestResult = "نام کاربری SQL Server الزامی است.";
+                return false;
+            }
+
+            var currentSettings = _settingsService.Load();
+            if (string.IsNullOrEmpty(Password) && string.IsNullOrEmpty(currentSettings.EncryptedPassword))
+            {
+                IsConnectionTestSuccess = false;
+                ConnectionTestResult = "رمز عبور SQL Server الزامی است.";
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static string GetDetailedError(Exception ex)
+    {
+        var baseMessage = ex.GetBaseException().Message;
+        return string.IsNullOrWhiteSpace(baseMessage) ? ex.Message : baseMessage;
+    }
+}

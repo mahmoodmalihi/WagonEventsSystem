@@ -1,0 +1,66 @@
+You are building a Persian RTL Windows desktop application for wagon event management.
+
+Technology:
+- C# .NET WPF
+- MVVM
+- CommunityToolkit.Mvvm
+- Entity Framework Core
+- SQL Server
+- Microsoft.Data.SqlClient
+- ClosedXML
+
+Important application rules:
+- This is a Windows desktop application, not a web application.
+- Do not use SQLite.
+- Do not hardcode connection strings.
+- SQL Server connection must be configured from the application Settings page.
+- Store database settings in %AppData%\WagonEventsSystem\dbsettings.json.
+- Never store password as plain text.
+- Encrypt password using Windows DPAPI.
+- Use Persian UI.
+- Use RTL layout.
+- All labels, buttons, grid headers, report titles, Excel headers and validation messages must be Persian.
+- WPF Views and Windows must use FlowDirection="RightToLeft".
+- WPF Views and Windows must use Language="fa-IR".
+- Use FontFamily="Tahoma" or "Segoe UI".
+
+Persian date rules:
+- Users must enter and see all dates in Persian/Jalali format.
+- Accepted Persian date format is yyyy/MM/dd.
+- Example: 1404/09/28.
+- SQL Server must store EventDate as DATE, not as Persian string.
+- SQL Server must store CreatedAt and UpdatedAt as DATETIME2.
+- Convert Persian/Jalali date to Gregorian DateTime before saving.
+- Convert Gregorian DateTime to Persian/Jalali before displaying.
+- Do not use default WPF DatePicker unless it fully supports Persian/Jalali date.
+- Prefer a TextBox with yyyy/MM/dd mask for Persian date input.
+- EventDatePersian should be used in ViewModels for UI binding.
+- EventDate should be DateTime or DateOnly in models.
+- Excel export must show dates as Persian/Jalali strings.
+- Reports must accept Persian date filters.
+- DataGrid must display Persian/Jalali dates.
+
+Business rules:
+- EventDate is required.
+- WagonNumber is required.
+- Status must be Active or Stop.
+- CompanyContractorRole must be بهره بردار or تعمیرات.
+- If Status = Stop:
+  - RouteCode must be null.
+  - FromStation must be empty.
+  - ToStation must be empty.
+  - DistanceKm must be 0.
+- If Status = Active:
+  - RouteCode is required.
+  - FromStation is required.
+  - ToStation is required.
+  - DistanceKm must be greater than 0.
+
+Development rules:
+- Keep code layered.
+- Do not put database code inside WPF Views.
+- Do not put UI code inside Data layer.
+- Add unit tests for validation rules.
+- Add unit tests for PersianDateHelper.
+- Run dotnet build after each major change.
+- Run dotnet test after changing validation or date logic.

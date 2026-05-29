@@ -1,0 +1,74 @@
+﻿<Window x:Class="WagonEvents.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="clr-namespace:WagonEvents.App.Views"
+        xmlns:viewModels="clr-namespace:WagonEvents.App.ViewModels"
+        mc:Ignorable="d"
+        Title="سیستم مدیریت رویدادهای واگن"
+        Height="760" Width="1200"
+        FlowDirection="RightToLeft"
+        Language="fa-IR"
+        FontFamily="Tahoma"
+        WindowStartupLocation="CenterScreen"
+        Loaded="Window_Loaded">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type viewModels:DashboardViewModel}">
+            <views:DashboardView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:EventListViewModel}">
+            <views:EventListView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:EventFormViewModel}">
+            <views:EventFormView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:ReportsViewModel}">
+            <views:ReportsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:MasterDataViewModel}">
+            <views:MasterDataView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:DatabaseSettingsViewModel}">
+            <views:DatabaseSettingsView />
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="داشبورد" Command="{Binding OpenDashboardCommand}" />
+            <MenuItem Header="رویدادها">
+                <MenuItem Header="لیست رویدادها" Command="{Binding OpenEventListCommand}" />
+                <MenuItem Header="ثبت رویداد جدید" Command="{Binding OpenEventFormCommand}" />
+            </MenuItem>
+            <MenuItem Header="گزارش‌ها" Command="{Binding OpenReportsCommand}" />
+            <MenuItem Header="اطلاعات پایه" Command="{Binding OpenMasterDataCommand}" />
+            <MenuItem Header="تنظیمات">
+                <MenuItem Header="تنظیمات دیتابیس" Command="{Binding OpenDatabaseSettingsCommand}" />
+            </MenuItem>
+        </Menu>
+
+        <Border DockPanel.Dock="Top"
+                Background="#FEF3C7"
+                BorderBrush="#F59E0B"
+                BorderThickness="0 0 0 1"
+                Padding="10"
+                Visibility="{Binding StartupMessage, Converter={StaticResource StringToVisibilityConverter}}">
+            <TextBlock Text="{Binding StartupMessage}"
+                       Foreground="#92400E"
+                       FontWeight="SemiBold"
+                       TextWrapping="Wrap" />
+        </Border>
+
+        <Border DockPanel.Dock="Top"
+                Background="#E0F2FE"
+                BorderBrush="#0284C7"
+                BorderThickness="0 0 0 1"
+                Padding="8"
+                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}">
+            <TextBlock Text="{Binding BusyMessage}" Foreground="#075985" />
+        </Border>
+
+        <ContentControl Content="{Binding CurrentViewModel}" />
+    </DockPanel>
+</Window>

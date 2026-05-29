@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="WagonEvents.App/WagonEvents.App.csproj" />
+  <Project Path="WagonEvents.Core/WagonEvents.Core.csproj" />
+  <Project Path="WagonEvents.Data/WagonEvents.Data.csproj" />
+  <Project Path="WagonEvents.Tests/WagonEvents.Tests.csproj" />
+</Solution>

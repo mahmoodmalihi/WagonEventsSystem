@@ -1,0 +1,42 @@
+﻿<Application x:Class="WagonEvents.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:WagonEvents.App"
+             xmlns:converters="clr-namespace:WagonEvents.App.Converters">
+    <Application.Resources>
+        <ResourceDictionary>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+            <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
+            <Style TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Tahoma"/>
+            </Style>
+            <Style TargetType="TextBox">
+                <Setter Property="FontFamily" Value="Tahoma"/>
+            </Style>
+            <Style TargetType="Button">
+                <Setter Property="FontFamily" Value="Tahoma"/>
+            </Style>
+            <Style TargetType="Label">
+                <Setter Property="FontFamily" Value="Tahoma"/>
+            </Style>
+            <Style TargetType="ComboBox">
+                <Setter Property="FontFamily" Value="Tahoma"/>
+            </Style>
+            <Style x:Key="SearchableComboBoxStyle" TargetType="ComboBox">
+                <Setter Property="FontFamily" Value="Tahoma"/>
+                <Setter Property="Height" Value="28"/>
+                <Setter Property="Margin" Value="4"/>
+                <Setter Property="Padding" Value="4 2"/>
+                <Setter Property="FlowDirection" Value="RightToLeft"/>
+                <Setter Property="IsEditable" Value="True"/>
+                <Setter Property="IsTextSearchEnabled" Value="True"/>
+                <Setter Property="StaysOpenOnEdit" Value="True"/>
+                <Setter Property="IsReadOnly" Value="False"/>
+                <Setter Property="ToolTip" Value="برای جستجو تایپ کنید و سپس از فهرست انتخاب کنید."/>
+            </Style>
+            <Style TargetType="DataGrid">
+                <Setter Property="FontFamily" Value="Tahoma"/>
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

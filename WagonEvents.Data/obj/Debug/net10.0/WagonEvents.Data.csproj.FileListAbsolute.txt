@@ -1,0 +1,17 @@
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\bin\Debug\net10.0\WagonEvents.Data.deps.json
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\bin\Debug\net10.0\WagonEvents.Data.runtimeconfig.json
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\bin\Debug\net10.0\WagonEvents.Data.dll
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\bin\Debug\net10.0\WagonEvents.Data.pdb
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\bin\Debug\net10.0\WagonEvents.Core.dll
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\bin\Debug\net10.0\WagonEvents.Core.pdb
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\obj\Debug\net10.0\WagonEvents.Data.csproj.AssemblyReference.cache
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\obj\Debug\net10.0\WagonEvents.Data.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\obj\Debug\net10.0\WagonEvents.Data.AssemblyInfoInputs.cache
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\obj\Debug\net10.0\WagonEvents.Data.AssemblyInfo.cs
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\obj\Debug\net10.0\WagonEvents.Data.csproj.CoreCompileInputs.cache
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\obj\Debug\net10.0\WagonEve.0B0D3471.Up2Date
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\obj\Debug\net10.0\WagonEvents.Data.dll
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\obj\Debug\net10.0\refint\WagonEvents.Data.dll
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\obj\Debug\net10.0\WagonEvents.Data.pdb
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\obj\Debug\net10.0\WagonEvents.Data.genruntimeconfig.cache
+C:\Users\MA-PC\WagonEventsSystem\WagonEvents.Data\obj\Debug\net10.0\ref\WagonEvents.Data.dll

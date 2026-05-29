@@ -1,0 +1,76 @@
+<UserControl x:Class="WagonEvents.App.Views.DatabaseSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             FlowDirection="RightToLeft"
+             Language="fa-IR"
+             FontFamily="Tahoma"
+             Loaded="UserControl_Loaded">
+    <Border Padding="16" Background="WhiteSmoke">
+        <Grid Margin="0" MinWidth="600">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.ColumnSpan="2"
+                       Text="تنظیمات اتصال به دیتابیس"
+                       FontSize="22"
+                       FontWeight="Bold"
+                       Margin="0 0 0 16"
+                       HorizontalAlignment="Center" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="نام سرور یا IP:" VerticalAlignment="Center" Margin="0 0 16 0" />
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding ServerName, UpdateSourceTrigger=PropertyChanged}" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="پورت:" VerticalAlignment="Center" Margin="0 0 16 0" />
+            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="نام دیتابیس:" VerticalAlignment="Center" Margin="0 0 16 0" />
+            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding DatabaseName, UpdateSourceTrigger=PropertyChanged}" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="نوع احراز هویت:" VerticalAlignment="Center" Margin="0 0 16 0" />
+            <ComboBox Grid.Row="4" Grid.Column="1" SelectedValue="{Binding AuthenticationType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Tag">
+                <ComboBoxItem Tag="Windows">ویندوز</ComboBoxItem>
+                <ComboBoxItem Tag="SqlServer">SQL Server</ComboBoxItem>
+            </ComboBox>
+
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="نام کاربری:" VerticalAlignment="Center" Margin="0 0 16 0" />
+            <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsSqlServerAuthentication}" />
+
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="رمز عبور:" VerticalAlignment="Center" Margin="0 0 16 0" />
+            <PasswordBox Grid.Row="6" Grid.Column="1" PasswordChanged="PasswordBox_PasswordChanged" IsEnabled="{Binding IsSqlServerAuthentication}" />
+
+            <StackPanel Grid.Row="7" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0 12 0 0" HorizontalAlignment="Right">
+                <CheckBox Content="رمزنگاری اتصال" IsChecked="{Binding EncryptConnection}" Margin="0 0 16 0" />
+                <CheckBox Content="اعتماد به گواهی سرور" IsChecked="{Binding TrustServerCertificate}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="8" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0 20 0 0">
+                <Button Content="تست اتصال" Command="{Binding TestConnectionCommand}" Width="140" Margin="0 0 8 0" />
+                <Button Content="ذخیره تنظیمات" Command="{Binding SaveSettingsCommand}" Width="140" Margin="0 0 8 0" />
+                <Button Content="ایجاد / بروزرسانی جداول" Command="{Binding InitializeDatabaseCommand}" Width="220" Margin="0 0 8 0" />
+                <Button Content="ایجاد دیتای نمونه سال ۱۴۰۴"
+                        Command="{Binding CreateSampleData1404Command}"
+                        IsEnabled="{Binding CanCreateSampleData1404}"
+                        Width="220" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="9" Grid.ColumnSpan="2" Text="{Binding ConnectionTestResult}" Margin="0 16 0 0" FontSize="14" TextWrapping="Wrap" />
+        </Grid>
+    </Border>
+</UserControl>
